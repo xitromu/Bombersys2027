@@ -78,14 +78,21 @@ export class GameOverScene extends Phaser.Scene {
     // Рекордов бывает до десяти: чем их больше, тем плотнее и мельче строки — чтобы уместились на листке.
     const step = Math.min(34, 176 / Math.max(records.length, 1));
     const size = Math.min(22, Math.round(step * 0.82));
-    records.forEach((r, i) => {
+    // Столбцы: номер и очки прижаты справа, имена слева. Правый край уровня ставим по самой
+    // широкой записи об очках — тогда столбцы не наползают ни при каких числах.
+    const NUMBER = MID - 240, NAMES = MID - 228, SCORE = MID + 250;
+    const rows = records.map((r, i) => {
       const y = 499 + step * (i + 0.5);
       const style = textStyle(size, i === mine ? PAPER.accent : PAPER.text, i === mine ? bold : {});
-      this.add.text(MID - 250, y, `${i + 1}.`, style).setOrigin(0, 0.5);
-      this.add.text(MID - 210, y, r.names, style).setOrigin(0, 0.5);
-      this.add.text(MID + 60, y, `уровень ${r.level}`, style).setOrigin(0, 0.5);
-      this.add.text(MID + 250, y, points(r.score), style).setOrigin(1, 0.5);
+      const score = this.add.text(SCORE, y, points(r.score), style).setOrigin(1, 0.5);
+      this.add.text(NUMBER, y, `${i + 1}.`, style).setOrigin(1, 0.5);
+      this.add.text(NAMES, y, r.names, style).setOrigin(0, 0.5);
+      return { level: r.level, y, style, width: score.width };
     });
+    const levelRight = SCORE - Math.max(0, ...rows.map((row) => row.width)) - 14;
+    for (const row of rows) {
+      this.add.text(levelRight, row.y, `уровень ${row.level}`, row.style).setOrigin(1, 0.5);
+    }
 
     const hint = this.add.text(MID, 712, 'Любая клавиша — в меню', textStyle(20, PAPER.light)).setOrigin(0.5).setAlpha(0);
     // Небольшая пауза, чтобы случайно не пролистать экран клавишей из игры.
