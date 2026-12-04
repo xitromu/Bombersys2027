@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0618">
+<meta name="description" content="BOMBERSYS — Bomberman 2005 года, возрождённый как браузерная игра. Проморолик и ссылка на скачивание.">
+<title>BOMBERSYS — проморолик</title>
+<style>
+  :root{
+    --bg:#0d0618; --ink:#f6e7bd; --muted:#b9a9cf;
+    --pink:#ff3fa4; --yellow:#ffd54a; --cyan:#62e6ff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font:17px/1.55 'Trebuchet MS',Verdana,system-ui,sans-serif;
+    background:var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 8%,#ff3fa426,transparent 45%),
+      radial-gradient(circle at 85% 20%,#62e6ff1f,transparent 40%),
+      radial-gradient(circle at 50% 100%,#ffd54a1a,transparent 50%);
+  }
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .top{display:flex;align-items:center;gap:10px;padding:16px 20px;max-width:1000px;margin:0 auto}
+  .top .brand{font-weight:800;letter-spacing:.18em;color:var(--yellow);font-size:14px}
+  .top .back{margin-left:auto;font-size:15px}
+  main{max-width:1000px;margin:0 auto;padding:4px 16px 48px;text-align:center}
+  h1{
+    margin:4px 0 6px; font-size:clamp(30px,7vw,64px); letter-spacing:.06em; line-height:1;
+    color:var(--yellow);
+    text-shadow:0 0 18px #ff3fa466, 0 4px 0 #b3236e, 0 6px 0 #5e0f3a;
+  }
+  .sub{margin:0 auto 24px;max-width:640px;color:var(--muted);font-size:16px}
+  .frame{
+    background:#000;border-radius:16px;overflow:hidden;margin:0 auto;
+    box-shadow:0 0 0 1px #ffe27a33, 0 0 46px #ff3fa433, 0 24px 60px #000a;
+    max-width:960px;
+  }
+  video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+  .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--muted)}
+  .meta b{color:var(--ink);font-weight:600}
+  .features{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px auto 0;max-width:820px;
+    padding:0;list-style:none;
+  }
+  .features li{
+    padding:8px 14px;border-radius:999px;font-size:14.5px;
+    background:#ffffff0c;border:1px solid #ffe27a2b;
+  }
+  .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}
+  .btn{
+    display:inline-block;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;
+    background:#ffffff0f;border:1px solid #ffe27a38;color:var(--ink);
+  }
+  .btn:hover{background:#ffffff1a;text-decoration:none}
+  .btn.primary{background:var(--yellow);border-color:var(--yellow);color:#2a1608}
+  .btn.primary:hover{filter:brightness(1.06);background:var(--yellow)}
+  footer{padding:0 16px 30px;text-align:center;font-size:13px;color:#8f7fa8}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">BOMBERSYS</span>
+  <a class="back" href="https://github.com/xitromu/Bombersys2027">Исходники →</a>
+</header>
+
+<main>
+  <h1>BOMBERSYS</h1>
+  <p class="sub">Bomberman 2005 года (Visual C++ 6.0 + MFC), возрождённый как браузерная игра.
+     Правила и графика — из оригинала, враги и рост сложности — новые.</p>
+
+  <div class="frame">
+    <video controls playsinline preload="metadata"
+           poster="promo/poster-bombersys.jpg"
+           width="1280" height="720">
+      <source src="promo/out/BOMBERSYS-promo.mp4" type="video/mp4">
+      Ваш браузер не умеет показывать видео. <a href="promo/out/BOMBERSYS-promo.mp4">Скачать MP4</a>.
+    </video>
+  </div>
+  <div class="meta">
+    <span><b>54,9 с</b> · 30 fps</span>
+    <span>1280×720</span>
+    <span>H.264 + AAC</span>
+    <span><b>31 МиБ</b></span>
+  </div>
+
+  <ul class="features">
+    <li>Один или вдвоём за клавиатурой</li>
+    <li>Вдвоём по сети в одной Wi-Fi</li>
+    <li>Музыка и голоса в духе автоматов 80–90-х</li>
+    <li>Враги умнеют с каждым уровнем</li>
+  </ul>
+
+  <div class="links">
+    <a class="btn primary" href="https://github.com/xitromu/Bombersys2027/releases/latest">Скачать для Windows</a>
+    <a class="btn" href="promo/out/BOMBERSYS-promo.mp4" download>Скачать проморолик</a>
+    <a class="btn" href="promo/poster-bombersys.jpg" download>Постер</a>
+    <a class="btn" href="https://github.com/xitromu/Bombersys2027">Как запустить из исходников</a>
+  </div>
+</main>
+
+<footer>Ролик и постер сделаны из материалов игры; лицензия ассетов — CC BY-NC-SA 4.0.</footer>
+</body>
+</html>

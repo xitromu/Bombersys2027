@@ -8,6 +8,16 @@ Bomberman 2005 года (Visual C++ 6.0 + MFC), возрождённый как 
 - С каждым уровнем врагов больше, они замечают игрока издалека и всё лучше его преследуют.
 - Сложность растёт плавно, чтобы до 10-го уровня мог дойти любой игрок.
 
+## Проморолик
+
+[![Постер проморолика BOMBERSYS: неоновый логотип на сетке](promo/poster-bombersys.jpg)](https://xitromu.github.io/Bombersys2027/)
+
+Реклама в духе автоматов 80–90-х: 55 с, 30 fps, 1280×720, H.264 + AAC, со звуком.
+
+- Смотреть на сайте (плеер): https://xitromu.github.io/Bombersys2027/
+- Файл: [`promo/out/BOMBERSYS-promo.mp4`](promo/out/BOMBERSYS-promo.mp4) — 31 МиБ; с сайта: https://xitromu.github.io/Bombersys2027/promo/out/BOMBERSYS-promo.mp4
+- Постер: [`promo/poster-bombersys.jpg`](promo/poster-bombersys.jpg)
+
 ## Скачать и играть (Windows)
 
 1. Откройте [последний релиз](https://github.com/xitromu/Bombersys2027/releases/latest) и скачайте **BOMBERSYS.exe**.
