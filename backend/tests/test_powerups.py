@@ -11,6 +11,7 @@ from app.game.config import (
     LEVEL_END_TIME,
     MAX_ARMOR,
     MAX_BOMBS,
+    MAX_BOOTS,
     MAX_RADIUS,
     MECHANIC_ITEMS,
     PLAYER_SPEED,
@@ -207,18 +208,18 @@ def test_boots_make_the_hero_faster():
     assert abs(player.x - (PLAYER_SPEED + BOOTS_BONUS) * 0.5) < 0.05
 
 
-def test_three_pairs_of_boots_each_add_speed():
+def test_two_pairs_of_boots_each_add_speed():
     game = make_game(board=Board.empty())
     player = game.players[0]
-    for count in (1, 2, 3):
+    for count in (1, 2):
         give(game, "boots")
         start = player.x
         game.set_direction(0, "right")
         run(game, 1.0)
         assert abs(player.x - start - (PLAYER_SPEED + BOOTS_BONUS * count)) < 0.06
     score = player.score
-    give(game, "boots")                                             # четвёртая пара уже не нужна
-    assert player.boots == 3 and player.score == score and 777 in game.items
+    give(game, "boots")                                             # третья пара уже не нужна
+    assert player.boots == MAX_BOOTS == 2 and player.score == score and 777 in game.items
 
 
 # ------------------------------------------------------------------ срок действия

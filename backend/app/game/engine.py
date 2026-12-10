@@ -8,7 +8,7 @@ snapshot() — «фотографию» игры, по которой он вс�
     ready       «ПРИГОТОВЬТЕСЬ» — все стоят
     playing     идёт игра
     paused      пауза (клавиша P)
-    level_done  все игроки либо ушли в дверь, либо погибли — короткая пауза
+    level_done  все игроки либо ушли в дверь, либо погибли — короткая пауза, пока догорят их бомбы
     game_over   жизни кончились у всех
 """
 
@@ -356,10 +356,14 @@ class Game:
         elif self.phase == "playing":
             self._step(dt)
         elif self.phase == "level_done":
-            # уровень кончился, но «пультовые» бомбы погибших догорают: взрыв через 2 с после смерти хозяина
+            # уровень кончился, но взрывы ещё не закончились: «пультовые» бомбы рвутся через 2 с после
+            # смерти хозяина. Досчитываем их до конца — твари, погибшие в этом огне, дают очки хозяину
+            # бомбы, а следующий уровень начинается только когда всё улеглось.
             self._tick_bombs(dt)
+            self._tick_flames(dt)
+            self._check_hits()
             self._check_level_end()
-            if self.phase_time >= LEVEL_END_TIME:
+            if self.phase_time >= LEVEL_END_TIME and not self._blasts_pending():
                 self._finish_level()
 
     def _step(self, dt: float) -> None:
@@ -935,6 +939,11 @@ class Game:
     def _path_for_browser(enemy: Enemy) -> list[list[float]]:
         """Ломаная вдоль змеи от головы к кончику хвоста: по ней браузер рисует тело лентой."""
         return [[round(x, 3), round(y, 3)] for x, y in snake.path(enemy)]
+
+    def _blasts_pending(self) -> bool:
+        """Взрывы ещё не закончились: горит огонь или бомба рвётся сама по фитилю.
+        «Пультовая» бомба ждёт клавиши — уровень она не задерживает."""
+        return bool(self.flames) or any(not bomb.remote for bomb in self.bombs.values())
 
     def _check_level_end(self) -> None:
         if any(p.state in ("alive", "dying") for p in self.players):

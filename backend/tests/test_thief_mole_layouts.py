@@ -5,6 +5,7 @@ import random
 from app.game.board import EMPTY, WALL, Board
 from app.game.config import (
     BOMB_FUSE,
+    DEATH_TIME,
     ENEMY_SCORES,
     FLAME_TIME,
     KIND_SCORE_FACTOR,
@@ -192,3 +193,19 @@ def test_remote_bombs_blow_two_seconds_after_owner_death():
     run(game, REMOTE_DEATH_FUSE + 0.3)                 # две секунды после смерти — взорвалась
     assert not game.bombs
     assert any(e["type"] == "explosion" and e["id"] == mine.id for e in game.events)
+
+
+def test_monsters_killed_by_a_bomb_after_its_owner_death_still_score():
+    """Тварь, погибшая на бомбе уже мёртвого хозяина, даёт ему очки: уровень в это время не закрывается."""
+    game = make_game(board=Board.empty())
+    player = game.players[0]
+    player.remote = True
+    game.enemies = {99: Enemy(99, 2.0, 0.0, tier=0, speed=0)}
+    game.place_bomb(0)                                 # бомба в (0,0), герой — в дальнем углу
+    player.x, player.y = 14.0, 14.0
+    game._kill(player, epic=False, cause="enemy")
+    run(game, DEATH_TIME + 0.2)                        # уровень кончился, бомба ещё молчит
+    assert game.phase == "level_done" and game.bombs and len(game.enemies) == 1
+    run(game, 0.4)                                     # две секунды после смерти — взрыв и огонь
+    assert not game.enemies
+    assert player.score == ENEMY_SCORES[0]

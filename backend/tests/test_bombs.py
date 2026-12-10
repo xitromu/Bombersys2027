@@ -1,5 +1,15 @@
 from app.game.board import EMPTY, WALL, Board
-from app.game.config import BOMB_FUSE, CHAIN_DELAY, FLAME_TIME, NORMAL_DEATH, SUPER_DEATH_IN_PLACE, SUPER_DEATHS
+from app.game.config import (
+    BOMB_FUSE,
+    CHAIN_DELAY,
+    DEATH_TIME,
+    ENEMY_SCORES,
+    FLAME_TIME,
+    LEVEL_END_TIME,
+    NORMAL_DEATH,
+    SUPER_DEATH_IN_PLACE,
+    SUPER_DEATHS,
+)
 from app.game.engine import blast_cells
 from app.game.entities import Bomb, Enemy, Item
 
@@ -136,6 +146,29 @@ def test_level_ends_after_death_and_is_replayed():
     assert game.phase == "level_done" and game.result == "retry"
     run(game, 1.0)
     assert game.phase == "ready" and game.level == 1 and game.players[0].state == "alive"
+
+
+def test_level_waits_for_the_last_bombs_when_both_heroes_die():
+    """Погибли оба: уровень закрывается только после взрыва всех их бомб и тварей от них."""
+    game = make_game(players=2, board=Board.empty())
+    for index, x in ((0, 0.0), (1, 14.0)):
+        player = game.players[index]
+        player.remote = True
+        player.x = x
+        game.place_bomb(index)
+    game.enemies = {99: Enemy(99, 2.0, 0.0, tier=0, speed=0), 98: Enemy(98, 12.0, 14.0, tier=0, speed=0)}
+    for player in game.players:
+        game._kill(player, epic=False, cause="enemy")
+    run(game, DEATH_TIME + 0.2)
+    assert game.phase == "level_done" and game.result == "retry"
+    assert len(game.bombs) == 2 and len(game.enemies) == 2     # бомбы ещё целы, твари живы
+    run(game, 0.4)                                             # взрывы состоялись
+    assert not game.bombs and game.flames and not game.enemies
+    assert game.players[0].score == ENEMY_SCORES[0] and game.players[1].score == ENEMY_SCORES[0]
+    run(game, FLAME_TIME)                                      # огонь догорел, но пауза ещё не кончилась
+    assert game.phase == "level_done"
+    run(game, LEVEL_END_TIME)
+    assert game.phase == "ready" and game.level == 1
 
 
 def test_far_flame_gives_ordinary_death():
