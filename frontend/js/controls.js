@@ -7,7 +7,7 @@ import { loadBindings } from './keybindings.js';
 const DIRECTIONS = ['left', 'right', 'up', 'down'];
 
 export class Controls {
-  constructor(scene, players, net, { onPause, onQuit }, seat = null) {
+  constructor(scene, players, net, { onPause, onMenu }, seat = null) {
     this.net = net;
     this.players = players;
     this.seat = seat;
@@ -21,7 +21,7 @@ export class Controls {
     this.onDown = (event) => {
       if (event.repeat) return;
       if (event.code === 'KeyP' || event.code === 'Pause') return onPause();
-      if (event.code === 'Escape') return onQuit();
+      if (event.code === 'Escape') return onMenu();
       this.bindings.forEach((keys, set) => {
         const player = this.playerFor(set);
         const dir = DIRECTIONS.find((d) => keys[d] === event.code);

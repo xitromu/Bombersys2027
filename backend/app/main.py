@@ -19,6 +19,8 @@
     {"type": "detonate", "player": 0}         пульт: подорвать свою «пультовую» бомбу
     {"type": "revive", "player": 0}           воскресить погибшего напарника за одну свою жизнь
     {"type": "pause"}                       пауза / продолжить
+    {"type": "menu"}                        выйти в меню: партия замирает и ждёт (Esc в игре)
+    {"type": "return"}                      вернуться в игру: партия идёт с того же места (Esc в меню)
     {"type": "quit"}                          выйти в меню (в игре по сети — закончить её для обоих)
 
 Ответы сервера, кроме состояния игры ("state"):
@@ -110,6 +112,7 @@ class Room:
         self.members: list[Member] = []
         self.game: Game | None = None
         self.task: asyncio.Task | None = None
+        self.in_menu: set[Member] = set()   # вкладки, ушедшие в меню: партия стоит и ждёт их возврата
 
     def add(self, member: Member, seat: int | None) -> None:
         member.room, member.seat = self, seat
@@ -121,9 +124,16 @@ class Room:
             self.task = asyncio.create_task(self.run())
 
     def handle(self, member: Member, message: dict) -> None:
+        kind = message.get("type")
+        # Esc: партия не двигается, пока кто-то в меню, — но и не заканчивается. Вернулся — идёт дальше.
+        if kind == "menu":
+            self.in_menu.add(member)
+            return
+        if kind == "return":
+            self.in_menu.discard(member)
+            return
         if self.game is None:
             return
-        kind = message.get("type")
         # в игре по сети каждый управляет только своим героем, что бы ни прислал браузер
         player = member.seat if member.seat is not None else int(message.get("player", 0))
         if kind == "dir":
@@ -141,7 +151,8 @@ class Room:
         """Сдвигает игру на dt секунд и возвращает то, что надо разослать."""
         if self.game is None:
             return None
-        self.game.update(dt)
+        if not self.in_menu:
+            self.game.update(dt)
         state = self.game.snapshot()
         if self.game.phase == "game_over":
             names = [p.name for p in self.game.players]
@@ -168,6 +179,7 @@ class Room:
         for member in self.members:
             member.room, member.seat = None, None
         self.members.clear()
+        self.in_menu.clear()
         self.game = None
 
 

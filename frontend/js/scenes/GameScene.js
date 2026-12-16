@@ -47,10 +47,12 @@ export class GameScene extends Phaser.Scene {
   init(data) {
     this.playerCount = data.players;
     this.seat = data.seat ?? null;   // игра по сети: 0 — я Иван, 1 — я Игорь; null — своя игра
+    this.resume = Boolean(data.resume);   // вернулись из меню: партия всё это время жила на сервере
   }
 
   create() {
     this.net = this.registry.get('net');
+    this.registry.set('liveGame', null);   // в игре мы — возвращаться в игру больше нечем
     this.curr = null;
     this.currAt = 0;
     this.finished = false;
@@ -70,7 +72,7 @@ export class GameScene extends Phaser.Scene {
 
     this.controls = new Controls(this, this.playerCount, this.net, {
       onPause: () => this.net.send({ type: 'pause' }),
-      onQuit: () => this.quit(),
+      onMenu: () => this.toMenu(),
     }, this.seat);
     const offState = this.net.onState((state) => this.onState(state));
     const offStatus = this.net.onStatus((ok) => {
@@ -97,12 +99,24 @@ export class GameScene extends Phaser.Scene {
     });
 
     // в игре по сети партию уже запустил сервер, когда пришёл второй игрок
-    if (this.seat === null) this.net.send({ type: 'start', players: this.playerCount });
+    if (this.seat === null && !this.resume) this.net.send({ type: 'start', players: this.playerCount });
+    // Вернулись из меню: сервер держит партию и сам шлёт состояние. Не шлёт — партии уже нет
+    // (её закончили или вышли из неё), и возвращаться некуда.
+    if (this.resume) {
+      this.time.delayedCall(2000, () => {
+        if (this.curr || this.finished) return;
+        this.finished = true;
+        this.message.setText('Партия уже закончилась');
+        this.time.delayedCall(1500, () => this.scene.start('menu'));
+      });
+    }
   }
 
-  quit() {
+  // Esc: партия замирает на сервере и ждёт в меню — вернуться можно тем же Esc.
+  toMenu() {
     this.finished = true;
-    this.net.send({ type: 'quit' });
+    this.registry.set('liveGame', { players: this.playerCount, seat: this.seat });
+    this.net.send({ type: 'menu' });
     this.scene.start('menu');
   }
 

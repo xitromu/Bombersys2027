@@ -55,3 +55,48 @@ def test_partner_leaving_ends_network_game():
             receive_until(guest, "joined")
             guest.send_json({"type": "quit"})
             assert receive_until(host, "left") == {"type": "left", "name": "Игорь"}
+
+
+def make_room() -> tuple[Room, Member]:
+    room = Room(network=False)
+    member = Member(None)
+    room.add(member, seat=None)
+    room.game = Game(players=1)
+    room.game.phase = "playing"
+    return room, member
+
+
+def test_party_waits_in_the_menu_and_resumes_where_it_stopped():
+    """Esc уводит в меню: партия замирает на месте. Esc обратно — идёт дальше с того же места и счёта."""
+    room, member = make_room()
+    room.handle(member, {"type": "menu"})
+    room.game.set_direction(0, "down")
+    frozen = room.game.phase_time
+    for _ in range(30):
+        room.tick(1 / 30)
+    assert room.game.phase_time == frozen and room.game.players[0].y == 0.0
+
+    room.handle(member, {"type": "return"})
+    for _ in range(15):
+        room.tick(1 / 30)
+    assert room.game.phase_time > frozen and room.game.players[0].y > 0.0
+
+
+def test_one_player_in_the_menu_freezes_the_network_party_too():
+    room = Room(network=True)
+    host, guest = Member(None), Member(None)
+    room.add(host, seat=0)
+    room.add(guest, seat=1)
+    room.game = Game(players=2)
+    room.game.phase = "playing"
+    room.handle(host, {"type": "menu"})
+    igor = room.game.players[1]                      # в углу (14,14): свободен только ход влево
+    room.game.set_direction(1, "left")
+    start, frozen = igor.x, room.game.phase_time
+    for _ in range(30):
+        room.tick(1 / 30)
+    assert room.game.phase_time == frozen and igor.x == start
+    room.handle(host, {"type": "return"})
+    for _ in range(15):
+        room.tick(1 / 30)
+    assert igor.x < start

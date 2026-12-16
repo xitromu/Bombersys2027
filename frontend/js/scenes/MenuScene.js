@@ -1,4 +1,5 @@
 // Главное меню: своя игра на одного или двоих, игра по сети, настройка клавиш.
+// Если игрок вышел из партии по Esc, партия ждёт здесь — Esc (или кнопка) возвращает в неё.
 
 import { FIELD_SIZE, FIELD_X, HEIGHT, textStyle } from '../layout.js';
 import { addButton, drawBackdrop, drawTitle } from '../backdrop.js';
@@ -34,27 +35,48 @@ export class MenuScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.decor.forEach(({ view }) => view.destroy()));
 
     this.add.rectangle(CENTER_X, 480, 600, 420, 0x000000, 0.7).setStrokeStyle(2, 0x0000c8);
+    const live = this.registry.get('liveGame');   // партия, ушедшая в меню по Esc: сервер её держит
     const start = (players) => {
-      if (net.connected) this.scene.start('game', { players });
+      if (!net.connected) return;
+      this.registry.set('liveGame', null);
+      this.scene.start('game', { players });
     };
     const network = (mode) => {
-      if (net.connected) this.scene.start('net', { mode });
+      if (!net.connected) return;
+      this.registry.set('liveGame', null);
+      this.scene.start('net', { mode });
     };
-    addButton(this, CENTER_X, 300, '1  —  играть одному', () => start(1), 28);
-    addButton(this, CENTER_X, 342, '2  —  вдвоём за одной клавиатурой', () => start(2), 28);
-    addButton(this, CENTER_X, 384, '3  —  создать игру по сети', () => network('host'), 28);
-    addButton(this, CENTER_X, 426, '4  —  присоединиться к игре по сети', () => network('join'), 28);
-    addButton(this, CENTER_X, 468, 'K  —  настроить клавиши', () => this.scene.start('keys'), 28);
+    // Esc в меню — та же партия, что замира́ла, когда мы из неё вышли: место и счёт на месте
+    const back = () => {
+      this.registry.set('liveGame', null);
+      net.send({ type: 'return' });
+      this.scene.start('game', { ...live, resume: true });
+    };
+    const buttons = [
+      ['1  —  играть одному', () => start(1), 28],
+      ['2  —  вдвоём за одной клавиатурой', () => start(2), 28],
+      ['3  —  создать игру по сети', () => network('host'), 28],
+      ['4  —  присоединиться к игре по сети', () => network('join'), 28],
+      ['K  —  настроить клавиши', () => this.scene.start('keys'), 28],
+    ];
+    if (live) buttons.unshift(['Esc  —  вернуться в игру', back, 26]);
+    buttons.forEach(([label, action, size], i) => addButton(this, CENTER_X, 300 + i * 42, label, action, size));
 
     const keys = loadBindings();
     const describe = (set) => {
       const move = ACTIONS.slice(0, 4).map((a) => keyLabel(set[a])).join(' ');
       return `ходить: ${move}    бомба: ${keyLabel(set.bomb)}`;
     };
-    this.add.text(CENTER_X, 510,
-      `Иван —  ${describe(keys[0])}\nИгорь —  ${describe(keys[1])}\n`
-      + `воскресить напарника:  Иван — ${keyLabel(keys[0].revive)},   Игорь — ${keyLabel(keys[1].revive)}\n\n`
-      + 'P — пауза,   Esc — в меню,   M — звук,   − / + — громкость',
+    const lines = [
+      `Иван —  ${describe(keys[0])}`,
+      `Игорь —  ${describe(keys[1])}`,
+      `воскресить напарника:  Иван — ${keyLabel(keys[0].revive)},   Игорь — ${keyLabel(keys[1].revive)}`,
+    ];
+    // С отложенной партией кнопок на строку больше: пустую строку убираем, а про Esc говорит кнопка
+    if (!live) lines.push('');
+    lines.push(live ? 'P — пауза,   M — звук,   − / + — громкость'
+      : 'P — пауза,   Esc — в меню,   M — звук,   − / + — громкость');
+    this.add.text(CENTER_X, live ? 548 : 510, lines.join('\n'),
       textStyle(19, '#cccccc', { align: 'center', lineSpacing: 6 })).setOrigin(0.5, 0);
 
     const status = this.add.text(CENTER_X, 700, '', textStyle(20, '#ff6666')).setOrigin(0.5);
@@ -73,6 +95,7 @@ export class MenuScene extends Phaser.Scene {
       const mode = { Digit3: 'host', Numpad3: 'host', Digit4: 'join', Numpad4: 'join' }[event.code];
       if (mode) network(mode);
       if (event.code === 'KeyK') this.scene.start('keys');
+      if (event.code === 'Escape' && live) back();   // тот же Esc, что и кнопка: вернуться к отложенной партии
     });
   }
 
